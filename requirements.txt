@@ -1,4 +1,4 @@
-python==3.14.3
+# Install Python separately; this file pins the importance-workflow packages.
 pandas==3.1.0
 networkx==3.7
 numpy==2.5.4

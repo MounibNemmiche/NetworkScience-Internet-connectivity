@@ -9,9 +9,51 @@ the saved seed-22 Louvain partition. The project retains all 98 community IDs.
 - [Input definitions and counts](input_manifest.json).
 - [Visualization checks](visualization_validation.json).
 
-Open the `.gephi` file in Gephi Desktop and switch views using the workspace
-tabs. Each workspace contains its saved subgraph; an active filter is not needed
-to restore the intended view after reopening.
+## Open the exact final views
+
+Download or clone the repository and extract the ZIP if applicable. In Gephi
+Desktop, open [Student_B_Network_Views.gephi](Student_B_Network_Views.gephi), then
+switch views using the workspace tabs. Each workspace contains its saved
+subgraph, layout and colours; an active filter is not needed to restore the
+intended view after reopening. Opening this project requires neither Python nor
+the Gephi AI bridge. The delivered project was checked in Gephi Desktop 0.11.4.
+
+## Import the full graph from CSV
+
+The repository includes two ready-to-import files:
+
+- [csv/nodes_gephi.csv](csv/nodes_gephi.csv): `Id`, `Label` and node attributes,
+  including the saved seed-22 community labels.
+- [csv/edges_gephi.csv](csv/edges_gephi.csv): `Source`, `Target`, `Type` and
+  `Weight`. Every edge has `Type=Undirected` and `Weight=1`.
+
+1. Start with an empty Gephi workspace. In Data Laboratory, use the
+   CSV/spreadsheet import and select `nodes_gephi.csv` as a **Nodes table**.
+   Choose comma separation and UTF-8 encoding.
+2. Keep `Id` as the supplied ASN identifier; do not replace it with generated
+   row numbers. Import text attributes as **String**, including `country`,
+   `community_key` and the `yes`/`no` flags. In particular, the country code `NA`
+   means Namibia and must remain text. Degree, community ID and removal-position
+   attributes are numeric; `log_degree` is a decimal number.
+3. Import `edges_gephi.csv` as an **Edges table** into the **same workspace**.
+   Use comma separation and UTF-8 again. Choose **Undirected** in the import
+   summary and retain the supplied unit weights.
+4. Check that Gephi reports **80,966 nodes and 657,444 edges** before applying
+   filters. If the counts differ, start with an empty workspace and repeat both
+   imports, checking that `Id`, `Source` and `Target` refer to the same ASNs.
+
+These CSVs reconstruct the full topology and its exported attributes. They do
+not contain the final node positions, sizes or colours. Use the saved `.gephi`
+project above to inspect the exact six delivered views.
+
+Do not rename columns in the original `data/processed/v1/nodes.csv` or
+`edges.csv`: the analysis validates their schemas and hashes. Those source files
+use `asn` and `source_asn,target_asn`; the export copies map these to Gephi's
+`Id` and `Source,Target`. Importing the original edges file directly causes the
+missing `Source`/`Target` error. See
+[Gephi's CSV format guide](https://docs.gephi.org/desktop/User_Manual/Import/CSV_Format/).
+
+## Saved workspace counts
 
 | View | Nodes | Edges | Display |
 |---|---:|---:|---|
@@ -101,18 +143,39 @@ of disconnected nodes in an induced subgraph have no geographical meaning.
 
 ## Reproduce the graph input
 
-From the repository root with the resilience dependencies installed:
+Install Python 3.12 separately. From the repository root, create a small export
+environment and install its dependencies:
 
 ```powershell
-python -m analysis.resilience.export_gephi
+python -m venv .venv-gephi
+.venv-gephi/Scripts/python -m pip install -r analysis/resilience/requirements-gephi.txt
+.venv-gephi/Scripts/python -m analysis.resilience.export_gephi
 ```
 
-Import the resulting `internet_seed22.gexf` into Gephi. It includes the saved
-community IDs, `community_key` text labels, roles, baseline degrees, removal
-positions and full-graph reachability labels. Use text equality on
-`community_key`, `focal_or_provider` and `candidate_provider` for the displayed
-subsets, then the layout/styling settings above. The complete baseline remains
-in a separate workspace from the materialized after-20 subgraph.
+On Linux or macOS, replace `.venv-gephi/Scripts/python` with
+`.venv-gephi/bin/python`. This command reads the included prepared package and
+saved community assignments; it does not rerun Louvain or the removal
+experiments. By default it writes:
+
+- `results/resilience/gephi/csv/nodes_gephi.csv`
+- `results/resilience/gephi/csv/edges_gephi.csv`
+- `results/resilience/gephi/internet_seed22.gexf`
+
+Use `--format csv` or `--format gexf` to select one format; `--format both` is
+the default. Use `--output-dir <directory>` for a separate export location and
+`--config <project.json>` for an alternative project configuration. For example:
+
+```powershell
+.venv-gephi/Scripts/python -m analysis.resilience.export_gephi --format csv --output-dir gephi-export
+```
+
+The GEXF can be opened directly in Gephi instead of importing two tables. It
+includes the saved community IDs, `community_key` text labels, roles, baseline
+degrees, removal positions and full-graph reachability labels. Its starting
+coordinates are generated positions, not the final screenshot layout. Use text
+equality on `community_key`, `focal_or_provider` and `candidate_provider` to
+select the displayed subsets, then apply the layout and styling settings above.
+Keep a complete baseline in a separate workspace from a post-removal subgraph.
 
 The large regenerable input and raw desktop execution records are not included
 in this repository. The smaller before/after GEXF exports and saved project are

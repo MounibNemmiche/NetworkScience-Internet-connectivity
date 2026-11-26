@@ -1,0 +1,2 @@
+# Gephi export only. Install Python 3.12 separately; no full analysis rerun is needed.
+networkx==3.6.1

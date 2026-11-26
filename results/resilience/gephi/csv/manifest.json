@@ -1,0 +1,45 @@
+{
+  "graph": "simple undirected unweighted AS topology",
+  "community_seed": 22,
+  "baseline_fingerprint": "abfe3cfdfeae63524c7e5e755cd6e8992783f6108de23186c86de21af6316a80",
+  "community_assignments_sha256": "5981bde4dafe4bb80d67810d874c447adfbfa776fbe855173589e24915c1783d",
+  "node_count": 80966,
+  "edge_count": 657444,
+  "encoding": "utf-8",
+  "separator": ",",
+  "line_ending": "LF",
+  "node_columns": [
+    "Id",
+    "Label",
+    "country",
+    "organization",
+    "community_id",
+    "community_key",
+    "community_display",
+    "baseline_degree",
+    "log_degree",
+    "role",
+    "focal_or_provider",
+    "candidate_provider",
+    "survives_targeted_20",
+    "failure_status",
+    "targeted_position"
+  ],
+  "edge_columns": [
+    "Source",
+    "Target",
+    "Type",
+    "Weight"
+  ],
+  "files": {
+    "nodes_gephi.csv": {
+      "sha256": "1ed94059cea2859f1ce972b358eb92efd2ae2cf4bb5c1e077ebb2e131099f5bc",
+      "rows": 80966
+    },
+    "edges_gephi.csv": {
+      "sha256": "c98077b6a23e4d9b191ebe783775f3ed6dd713e7651eadbd93ba149563631cc0",
+      "rows": 657444
+    }
+  },
+  "layout": "CSV tables contain topology and attributes; final layouts are in Student_B_Network_Views.gephi"
+}

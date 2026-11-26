@@ -8,6 +8,44 @@ The shared snapshot is 1 October 2026. The analysis uses a simple, undirected,
 unweighted graph with 80,966 AS nodes and 657,444 edges. The supplied baseline
 contains 1,087 Italian ASes and 107 candidate external providers.
 
+## Open the graph in Gephi
+
+Start here to inspect or import the graph from a fresh GitHub checkout. The
+prepared data and saved community assignments are already included; you do not
+need to rerun the analysis first.
+
+- **Exact final views:** download or clone the repository, extract it if needed,
+  and open [Student_B_Network_Views.gephi](results/resilience/gephi/Student_B_Network_Views.gephi)
+  in Gephi Desktop. Its six workspace tabs retain the final subgraphs, layouts
+  and colours. Python and the Gephi AI bridge are not required.
+- **Fresh CSV import:** use
+  [nodes_gephi.csv](results/resilience/gephi/csv/nodes_gephi.csv) and
+  [edges_gephi.csv](results/resilience/gephi/csv/edges_gephi.csv). Import nodes
+  first, then edges into the same workspace, with comma separation, UTF-8
+  encoding and undirected edges. These files include the saved seed-22 community
+  labels and visualization attributes, but not the final layout or styling.
+  The full graph must have **80,966 nodes and 657,444 edges**.
+
+Follow the [Gephi import instructions](results/resilience/gephi/README.md) for
+column types, troubleshooting and optional GEXF import. The original
+`data/processed/v1/nodes.csv` and `edges.csv` are analysis inputs with different
+column names; keep them unchanged.
+
+To rebuild the Gephi files from code, install Python 3.12 and run these commands
+from the repository root:
+
+```powershell
+python -m venv .venv-gephi
+.venv-gephi/Scripts/python -m pip install -r analysis/resilience/requirements-gephi.txt
+.venv-gephi/Scripts/python -m analysis.resilience.export_gephi
+```
+
+On Linux or macOS, replace `.venv-gephi/Scripts/python` with
+`.venv-gephi/bin/python`. The default command writes both CSVs and
+`results/resilience/gephi/internet_seed22.gexf`. The full GEXF is intentionally
+generated locally rather than stored in Git. Use `--format csv` to rebuild only
+the CSVs, or `--output-dir <directory>` to write a separate export.
+
 ## Project components
 
 - [Data preparation](scripts/prepare_data.py) and
@@ -24,9 +62,12 @@ contains 1,087 Italian ASes and 107 candidate external providers.
 
 ### 1. Data Preparation and Package Validation (Student A)
 
-The raw CAIDA files are processed to build the immutable shared package:
+The prepared shared package is included in the repository. To rebuild it from
+the raw CAIDA files, install Python separately, install the preparation and
+importance dependencies, then run:
 
 ```powershell
+python -m pip install -r requirements.txt
 python scripts/prepare_data.py
 python scripts/validate_package.py
 ```
