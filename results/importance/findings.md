@@ -48,22 +48,22 @@ PageRank was computed on the unweighted, undirected graph G using the standard c
 - Convergence tolerance: `1e-06`
 - Max iterations: `500`
 - **Sum of PageRank vector**: `1.00000000` (conservation holds within numerical precision)
-- **Exact L1 Stationary Residual**: `4.253274e-02` (verified against theoretical Markov fixed point)
+- **Exact L1 Stationary Residual**: `5.381858e-07` (verified against theoretical Markov fixed point)
 
 ### Top 10 Nodes by Global PageRank vs. Top 10 by Degree
 
 | Rank | ASN | Org / Entity Name | Degree | PageRank | Rank Degree |
 |---|---|---|---:|---:|---:|
-| 1 | AS3356 | Level 3 Parent, LLC | 6,583 | 0.009739 | #4 |
-| 2 | AS174 | Cogent Communications, LLC | 6,579 | 0.008641 | #5 |
-| 3 | AS6939 | Hurricane Electric LLC | 10,066 | 0.007437 | #1 |
-| 4 | AS24482 | HostSG | 9,858 | 0.006078 | #2 |
-| 5 | AS7018 | AT&T Enterprises, LLC | 2,339 | 0.004522 | #38 |
-| 6 | AS49544 | i3D.net B.V | 6,748 | 0.003899 | #3 |
-| 7 | AS35280 | F5 Networks SARL | 6,378 | 0.003871 | #6 |
-| 8 | AS6461 | Zayo Bandwidth | 2,853 | 0.003864 | #23 |
-| 9 | AS137409 | GSL Networks Pty LTD | 6,207 | 0.003391 | #7 |
-| 10 | AS32590 | Valve Corporation | 5,218 | 0.002664 | #9 |
+| 1 | AS3356 | Level 3 Parent, LLC | 6,583 | 0.010070 | #4 |
+| 2 | AS174 | Cogent Communications, LLC | 6,579 | 0.008747 | #5 |
+| 3 | AS6939 | Hurricane Electric LLC | 10,066 | 0.007461 | #1 |
+| 4 | AS24482 | HostSG | 9,858 | 0.006140 | #2 |
+| 5 | AS7018 | AT&T Enterprises, LLC | 2,339 | 0.004867 | #38 |
+| 6 | AS6461 | Zayo Bandwidth | 2,853 | 0.003952 | #23 |
+| 7 | AS49544 | i3D.net B.V | 6,748 | 0.003944 | #3 |
+| 8 | AS35280 | F5 Networks SARL | 6,378 | 0.003898 | #6 |
+| 9 | AS137409 | GSL Networks Pty LTD | 6,207 | 0.003435 | #7 |
+| 10 | AS39120 | Convergenze S.p.A. | 5,606 | 0.002730 | #8 |
 
 ---
 
@@ -76,20 +76,20 @@ Crucially, **global centrality (PageRank/Degree) and local market concentration 
 
 | Rank (Targeted) | ASN | Organization | Country | Italian Customers | Coverage (% of F) | Degree | PageRank | Rank PR in P | Rank Deg in P |
 |---|---|---|---|---:|---:|---:|---:|---:|---:|
-| #1 | AS174 | Cogent Communications, LLC | US | 143 | 13.2% | 6,579 | 0.008641 | #2 | #4 |
-| #2 | AS9002 | RETN Limited | GB | 67 | 6.2% | 2,333 | 0.001715 | #14 | #12 |
-| #3 | AS1299 | Arelion Sweden AB | SE | 54 | 5.0% | 2,637 | 0.002414 | #7 | #9 |
-| #4 | AS3257 | GTT Communications Inc. | US | 52 | 4.8% | 1,850 | 0.002011 | #12 | #15 |
-| #5 | AS3356 | Level 3 Parent, LLC | US | 43 | 4.0% | 6,583 | 0.009739 | #1 | #3 |
-| #6 | AS8220 | COLT Technology Services Group | GB | 33 | 3.0% | 2,095 | 0.002015 | #11 | #13 |
-| #7 | AS6939 | Hurricane Electric LLC | US | 19 | 1.7% | 10,066 | 0.007437 | #3 | #1 |
-| #8 | AS32787 | Akamai Technologies, Inc. | US | 17 | 1.6% | 1,608 | 0.001464 | #17 | #19 |
-| #9 | AS15830 | Equinix (EMEA) Acquisition Ent | NL | 13 | 1.2% | 1,839 | 0.001516 | #15 | #16 |
+| #1 | AS174 | Cogent Communications, LLC | US | 143 | 13.2% | 6,579 | 0.008747 | #2 | #4 |
+| #2 | AS9002 | RETN Limited | GB | 67 | 6.2% | 2,333 | 0.001714 | #14 | #12 |
+| #3 | AS1299 | Arelion Sweden AB | SE | 54 | 5.0% | 2,637 | 0.002392 | #7 | #9 |
+| #4 | AS3257 | GTT Communications Inc. | US | 52 | 4.8% | 1,850 | 0.002012 | #12 | #15 |
+| #5 | AS3356 | Level 3 Parent, LLC | US | 43 | 4.0% | 6,583 | 0.010070 | #1 | #3 |
+| #6 | AS8220 | COLT Technology Services Group | GB | 33 | 3.0% | 2,095 | 0.002039 | #11 | #13 |
+| #7 | AS6939 | Hurricane Electric LLC | US | 19 | 1.7% | 10,066 | 0.007461 | #3 | #1 |
+| #8 | AS32787 | Akamai Technologies, Inc. | US | 17 | 1.6% | 1,608 | 0.001515 | #17 | #19 |
+| #9 | AS15830 | Equinix (EMEA) Acquisition Ent | NL | 13 | 1.2% | 1,839 | 0.001561 | #15 | #16 |
 | #10 | AS2914 | NTT America, Inc. | US | 12 | 1.1% | 1,502 | 0.001322 | #19 | #21 |
-| #11 | AS13335 | Cloudflare, Inc. | US | 9 | 0.8% | 2,094 | 0.002117 | #9 | #14 |
-| #12 | AS6461 | Zayo Bandwidth | US | 8 | 0.7% | 2,853 | 0.003864 | #6 | #7 |
-| #13 | AS6797 | GlobalConnect AB | SE | 8 | 0.7% | 725 | 0.000335 | #45 | #35 |
-| #14 | AS39686 | Eurofiber Nederland BV | NL | 8 | 0.7% | 498 | 0.000290 | #50 | #44 |
+| #11 | AS13335 | Cloudflare, Inc. | US | 9 | 0.8% | 2,094 | 0.002149 | #10 | #14 |
+| #12 | AS6461 | Zayo Bandwidth | US | 8 | 0.7% | 2,853 | 0.003952 | #5 | #7 |
+| #13 | AS6797 | GlobalConnect AB | SE | 8 | 0.7% | 725 | 0.000343 | #45 | #35 |
+| #14 | AS39686 | Eurofiber Nederland BV | NL | 8 | 0.7% | 498 | 0.000296 | #50 | #44 |
 | #15 | AS198949 | Radware Ltd | IL | 7 | 0.6% | 240 | 0.000313 | #47 | #58 |
 
 ### In-Depth Qualitative Discrepancies & Case Studies

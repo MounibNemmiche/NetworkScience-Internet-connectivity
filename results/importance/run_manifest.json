@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1",
-  "created_at": "2026-11-15T17:19:16.569976+00:00",
-  "runtime_seconds": 11.49,
+  "created_at": "2026-11-30T11:26:56.975917+00:00",
+  "runtime_seconds": 9.08,
   "config": {
     "snapshot": "20261001",
     "focal_country": "IT",
@@ -18,8 +18,8 @@
     "damping": 0.85,
     "tol": 1e-06,
     "max_iter": 500,
-    "sum_pagerank": 0.9999999999999991,
-    "exact_l1_residual": 0.04253274185803965,
+    "sum_pagerank": 0.9999999999999993,
+    "exact_l1_residual": 5.381857834354033e-07,
     "converged": true
   },
   "input_hashes": {
@@ -32,10 +32,10 @@
   },
   "output_hashes": {
     "data_summary.csv": "8625db679298b4a6d941550c0f521f4471671ae0af43f25e4501fa09e25a6224",
-    "node_scores.csv": "e58ff170738a5889637da3b963db9127232555bdfdfee26cc5dd00bdfeaf11ee",
-    "provider_summary.csv": "bbdbef068536f945d1b5df6bb600107a882bf0cc0c8dd82c40c75821e3c70942",
+    "node_scores.csv": "e1830302c9696e3388d31925f882f602f748044d17ff39c06aa9d6a58778ced1",
+    "provider_summary.csv": "b08ddf5b944ae82863561e43507eb2476cf2285032c732c4f69d750dff8fffa9",
     "focal_dependency.csv": "ca2c74b7b2e5678d3267f2e5253df3fd22e1eca1ec486a44ab14a81190ea7268",
-    "findings.md": "32e3ac4e7e6fe146bd7db662e298a1e0c9a2268b209257b77d4f2c6833ee740a"
+    "findings.md": "d5db04894add3c1ae7f302b000846f4013762fa1921d463b4692bb5b9154af60"
   },
   "library_versions": {
     "networkx": "3.7",

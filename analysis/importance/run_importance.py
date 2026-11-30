@@ -140,22 +140,31 @@ def compute_scores(G, damping, tol=1e-6, max_iter=500):
     Computes true L1 stationary residual: sum_i |pi_i - ( (1-alpha)/n + alpha * sum_{j in N(i)} pi_j / k_j )|.
     """
     print(f"  Computing PageRank (alpha={damping}, tol={tol}, max_iter={max_iter})...")
-    pr = nx.pagerank(G, alpha=damping, tol=tol, max_iter=max_iter, weight=None)
+    conv=False
+    real_tol=tol
+    while not conv:
+        pr = nx.pagerank(G, alpha=damping, tol=tol, max_iter=max_iter, weight=None)
 
-    pr_sum = sum(pr.values())
+        pr_sum = sum(pr.values())
+        
+        assert abs(pr_sum - 1.0) < 1e-4, f"PageRank sum too far from 1: {pr_sum}"
+
+        degrees = dict(G.degree())
+        n = G.number_of_nodes()
+        teleport = (1.0 - damping) / n
+
+        residual_l1 = 0.0
+        for node, deg in degrees.items():
+            incoming = sum(pr[nbr] / degrees[nbr] for nbr in G.neighbors(node))
+            target_val = teleport + damping * incoming
+            residual_l1 += abs(pr[node] - target_val)
+        if residual_l1<=real_tol:
+            conv=True
+        tol*=0.1
+        max_iter*=2
+    
+
     print(f"  PageRank sum: {pr_sum:.8f}")
-    assert abs(pr_sum - 1.0) < 1e-4, f"PageRank sum too far from 1: {pr_sum}"
-
-    degrees = dict(G.degree())
-    n = G.number_of_nodes()
-    teleport = (1.0 - damping) / n
-
-    residual_l1 = 0.0
-    for node, deg in degrees.items():
-        incoming = sum(pr[nbr] / degrees[nbr] for nbr in G.neighbors(node))
-        target_val = teleport + damping * incoming
-        residual_l1 += abs(pr[node] - target_val)
-
     print(f"  PageRank exact L1 stationary residual: {residual_l1:.6e}")
 
     scores = {}
