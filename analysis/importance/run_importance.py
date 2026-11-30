@@ -463,8 +463,13 @@ def plot_focal_dependency_distribution(focal_dep, fig_dir):
 
 def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, nodes_meta, residual_l1, fig_dir, out_dir):
     """Write comprehensive findings.md including data summary, rankings, case studies, and limits."""
-    top_pr = sorted(scores.values(), key=lambda x: -x["pagerank"])[:10]
-    top_deg = sorted(scores.values(), key=lambda x: -x["degree"])[:10]
+    pagerank_order = sorted(scores.values(), key=lambda x: -x["pagerank"])
+    case_asns = (174, 6939, 3356, 9002)
+    case_pagerank_ranks = {
+        score["asn"]: rank
+        for rank, score in enumerate(pagerank_order, 1)
+        if score["asn"] in case_asns
+    }
 
     deg_arr = np.array([s["degree"] for s in scores.values()])
     pr_arr = np.array([s["pagerank"] for s in scores.values()])
@@ -521,19 +526,19 @@ def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, 
         "PageRank was computed on the unweighted, undirected graph G using the standard course specifications:",
         f"- Damping factor $\\alpha$: `{CONFIG['pagerank']['damping']}`",
         f"- Teleportation: `{CONFIG['pagerank']['teleportation']}` (uniform $1/|V|$)",
-        f"- Convergence tolerance: `{CONFIG['pagerank']['tol']}`",
-        f"- Max iterations: `{CONFIG['pagerank']['max_iter']}`",
+        f"- Stationary residual tolerance: `{CONFIG['pagerank']['tol']}`",
+        f"- Initial iteration cap: `{CONFIG['pagerank']['max_iter']}`",
         f"- **Sum of PageRank vector**: `{pr_arr.sum():.8f}` (conservation holds within numerical precision)",
         f"- **Exact L1 Stationary Residual**: `{residual_l1:.6e}` (verified against theoretical Markov fixed point)",
         "",
-        "### Top 10 Nodes by Global PageRank vs. Top 10 by Degree",
+        "### Top 10 Nodes by Global PageRank and Their Degree Ranks",
         "",
         "| Rank | ASN | Org / Entity Name | Degree | PageRank | Rank Degree |",
         "|---|---|---|---:|---:|---:|",
     ]
 
-    for i, s in enumerate(top_pr, 1):
-        deg_rank = 1 + sum(1 for x in scores.values() if x["degree"] > s["degree"])
+    for i, s in enumerate(pagerank_order[:10], 1):
+        deg_rank = 1 + np.count_nonzero(deg_arr > s["degree"])
         meta_info = nodes_meta.get(s["asn"], {})
         name = meta_info.get("org_name", meta_info.get("asn_name", "?"))
         lines.append(f"| {i} | AS{s['asn']} | {name[:35]} | {s['degree']:,} | {s['pagerank']:.6f} | #{deg_rank} |")
@@ -542,10 +547,10 @@ def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, 
         "",
         "---",
         "",
-        "## 4. Provider Prominence: Global Centrality vs. Local Italian Market Concentration",
+        "## 4. Global Centrality and Italian Customer Counts",
         "",
-        "The candidate provider set $P$ comprises **107 external ASes** providing direct transit to Italian networks.",
-        "Crucially, **global centrality (PageRank/Degree) and local market concentration (Italian Customer Count) measure fundamentally different phenomena**.",
+        f"The candidate provider set $P$ contains **{len(provider_summary)} external ASes** with at least one inferred provider-to-customer link to an Italian AS.",
+        "PageRank and degree describe an AS's position in the global graph. Italian customer counts describe its inferred direct transit relationships with Italian ASes.",
         "",
         "### Top 15 External Providers by Italian Customer Count",
         "",
@@ -560,29 +565,26 @@ def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, 
             f"| {r['degree']:,} | {r['pagerank']:.6f} | #{r['rank_pagerank_in_P']} | #{r['rank_degree_in_P']} |"
         )
 
+    case_providers = [row for row in provider_summary if row["asn"] in case_pagerank_ranks]
+    if case_providers:
+        lines += ["", "### Provider Case Studies", ""]
+        for row in case_providers:
+            asn = row["asn"]
+            label = f"AS{asn} ({row['org_name']})" if row["org_name"] else f"AS{asn}"
+            global_degree_rank = 1 + np.count_nonzero(deg_arr > row["degree"])
+            lines += [
+                f"- **{label}** ranks #{row['rank_focal_customers']} among external providers by inferred Italian customer count "
+                f"({row['focal_customer_count']} ASes, {row['focal_customer_fraction'] * 100:.1f}% of Italian ASes).",
+                f"  Globally, it ranks #{case_pagerank_ranks[asn]} by PageRank ({row['pagerank']:.6f}) and "
+                f"#{global_degree_rank} by degree ({row['degree']:,} links).",
+                f"  Within $P$, it ranks #{row['rank_pagerank_in_P']} by PageRank and #{row['rank_degree_in_P']} by degree.",
+            ]
+        lines += [
+            "",
+            "The snapshot describes inferred AS relationships. Commercial terms, peering locations, and the causes of ranking differences require separate evidence.",
+        ]
+
     lines += [
-        "",
-        "### In-Depth Qualitative Discrepancies & Case Studies",
-        "",
-        "Comparing the rankings reveals key architectural dynamics:",
-        "",
-        "1. **AS174 (Cogent Communications) — Local Market Dominance**:",
-        "   - Holds Rank #1 in Italian customer count (143 Italian ASes, 13.2% coverage).",
-        "   - However, globally in $P$ it ranks #2 in PageRank and #4 in Degree.",
-        "   - *Interpretation*: Cogent operates as the primary direct commercial transit bridge for Italian ISPs, but is not the sole global connectivity hub.",
-        "",
-        "2. **AS6939 (Hurricane Electric) — Peering Giant with Moderate Local Transit Role**:",
-        "   - Ranks #1 globally by degree (10,066 edges) due to an open, aggressive settlement-free peering policy at global IXPs.",
-        "   - Yet, it ranks only #7 in Italian customer count (19 focal customers, 1.7% coverage) and #3 in PageRank (0.007437).",
-        "   - *Interpretation*: Hurricane Electric interconnects with vast numbers of networks, but Italian ASes utilize it much more frequently as a settlement-free peer than as an authoritative upstream transit provider.",
-        "",
-        "3. **AS3356 (Level 3 / Lumen) — High Recursive Structural Influence**:",
-        "   - Ranks #1 globally in PageRank (0.009739) despite ranking #3 in Degree (6,583 edges).",
-        "   - *Interpretation*: PageRank rewards connections to other highly central nodes. Level 3 is densely interconnected with top Tier-1 cores and Tier-2 providers.",
-        "",
-        "4. **AS9002 (RETN Limited) — Regional Eurasian Focus**:",
-        "   - Ranks #2 in Italian customers (67 ASes, 6.2% coverage), but ranks #8 in Degree and #9 in PageRank within $P$.",
-        "   - *Interpretation*: RETN has a targeted European and trans-Eurasian footprint, making it a favorite cost-effective transit choice for Southern/Eastern Europe despite lower global degree.",
         "",
         "![Provider Rankings](figures/provider_rankings.png)",
         "",
@@ -594,19 +596,20 @@ def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, 
         "",
         "## 5. Focal AS Dependency & Multihoming",
         "",
-        "Examining direct upstream transit relationships among the 1,087 Italian ASes:",
+        f"The analysis counts inferred direct upstream providers across the {len(focal):,} Italian ASes.",
         "",
         f"- **0 observed providers**: {total_counts.get(0, 0)} ASes ({total_counts.get(0, 0)*100.0/len(focal):.1f}%).",
-        "  - These ASes rely entirely on peer links (e.g. peering at MIX Milan, NAMEX Rome) or have unobserved private BGP sessions.",
         f"- **Exactly 1 observed provider**: {total_counts.get(1, 0)} ASes ({total_counts.get(1, 0)*100.0/len(focal):.1f}%).",
-        "  - Topologically, these represent single-homed networks susceptible to single-link disconnection if transit fails.",
         f"- **2 or more observed providers (multihomed)**: {sum(v for k,v in total_counts.items() if k>=2)} ASes ({sum(v for k,v in total_counts.items() if k>=2)*100.0/len(focal):.1f}%).",
-        "  - Exhibiting explicit structural redundancy.",
         "",
-        "Looking specifically at **external providers** ($E$):",
-        f"- {ext_counts.get(0, 0)} Italian ASes have no direct foreign provider (relying either on domestic Italian upstreams like TIM/Fastweb or direct peering).",
-        f"- {ext_counts.get(1, 0)} Italian ASes rely on exactly one foreign provider.",
-        f"- {sum(v for k,v in ext_counts.items() if k>=2)} Italian ASes are multihomed to two or more foreign providers.",
+        "For ASes with one observed provider, losing that link would remove their only observed direct upstream connection. "
+        "These counts describe upstream diversity in the snapshot. Outage effects also depend on routing policy, other available paths, and shared infrastructure.",
+        "",
+        "External providers are ASes with a known country of registration outside Italy.",
+        "",
+        f"- {ext_counts.get(0, 0)} Italian ASes have no observed direct external provider.",
+        f"- {ext_counts.get(1, 0)} Italian ASes have exactly one observed direct external provider.",
+        f"- {sum(v for k,v in ext_counts.items() if k>=2)} Italian ASes have two or more observed direct external providers.",
         "",
         "![Focal Dependency](figures/focal_dependency.png)",
         "",
@@ -615,7 +618,7 @@ def write_findings(G, data_summary, scores, provider_summary, focal_dep, focal, 
         "## 6. Formal Limitations",
         "",
         "1. **BGP Visibility**: CAIDA relationship datasets are reconstructed from public BGP route collectors (Route Views, RIPE RIS). P2P and private interconnects are known to be under-represented.",
-        "2. **Undirected Topological Reachability**: While graph paths represent topological adjacency, real Internet packets obey valley-free export policies (Gao-Rexford). Undirected graph paths are an upper bound on true reachability.",
+        "2. **Undirected Topological Reachability** describes potential connectivity in the graph. Actual routes depend on BGP export policies, which the undirected model omits.",
         "3. **Geographic vs. Administrative Country**: AS country metadata reflects administrative registration, which does not always strictly coincide with point-of-presence (PoP) physical hardware placement.",
         "4. **Capacity & Traffic Invariance**: The model is unweighted and topological; edge removal reflects loss of adjacency, not saturated bandwidth or congestive rerouting dynamics.",
     ]

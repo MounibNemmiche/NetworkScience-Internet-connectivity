@@ -45,12 +45,12 @@ While the median degree is only 2, the top hubs possess thousands of peer and cu
 PageRank was computed on the unweighted, undirected graph G using the standard course specifications:
 - Damping factor $\alpha$: `0.85`
 - Teleportation: `uniform` (uniform $1/|V|$)
-- Convergence tolerance: `1e-06`
-- Max iterations: `500`
+- Stationary residual tolerance: `1e-06`
+- Initial iteration cap: `500`
 - **Sum of PageRank vector**: `1.00000000` (conservation holds within numerical precision)
 - **Exact L1 Stationary Residual**: `5.381858e-07` (verified against theoretical Markov fixed point)
 
-### Top 10 Nodes by Global PageRank vs. Top 10 by Degree
+### Top 10 Nodes by Global PageRank and Their Degree Ranks
 
 | Rank | ASN | Org / Entity Name | Degree | PageRank | Rank Degree |
 |---|---|---|---:|---:|---:|
@@ -67,10 +67,10 @@ PageRank was computed on the unweighted, undirected graph G using the standard c
 
 ---
 
-## 4. Provider Prominence: Global Centrality vs. Local Italian Market Concentration
+## 4. Global Centrality and Italian Customer Counts
 
-The candidate provider set $P$ comprises **107 external ASes** providing direct transit to Italian networks.
-Crucially, **global centrality (PageRank/Degree) and local market concentration (Italian Customer Count) measure fundamentally different phenomena**.
+The candidate provider set $P$ contains **107 external ASes** with at least one inferred provider-to-customer link to an Italian AS.
+PageRank and degree describe an AS's position in the global graph. Italian customer counts describe its inferred direct transit relationships with Italian ASes.
 
 ### Top 15 External Providers by Italian Customer Count
 
@@ -92,27 +92,22 @@ Crucially, **global centrality (PageRank/Degree) and local market concentration 
 | #14 | AS39686 | Eurofiber Nederland BV | NL | 8 | 0.7% | 498 | 0.000296 | #50 | #44 |
 | #15 | AS198949 | Radware Ltd | IL | 7 | 0.6% | 240 | 0.000313 | #47 | #58 |
 
-### In-Depth Qualitative Discrepancies & Case Studies
+### Provider Case Studies
 
-Comparing the rankings reveals key architectural dynamics:
+- **AS174 (Cogent Communications, LLC)** ranks #1 among external providers by inferred Italian customer count (143 ASes, 13.2% of Italian ASes).
+  Globally, it ranks #2 by PageRank (0.008747) and #5 by degree (6,579 links).
+  Within $P$, it ranks #2 by PageRank and #4 by degree.
+- **AS9002 (RETN Limited)** ranks #2 among external providers by inferred Italian customer count (67 ASes, 6.2% of Italian ASes).
+  Globally, it ranks #29 by PageRank (0.001714) and #39 by degree (2,333 links).
+  Within $P$, it ranks #14 by PageRank and #12 by degree.
+- **AS3356 (Level 3 Parent, LLC)** ranks #5 among external providers by inferred Italian customer count (43 ASes, 4.0% of Italian ASes).
+  Globally, it ranks #1 by PageRank (0.010070) and #4 by degree (6,583 links).
+  Within $P$, it ranks #1 by PageRank and #3 by degree.
+- **AS6939 (Hurricane Electric LLC)** ranks #7 among external providers by inferred Italian customer count (19 ASes, 1.7% of Italian ASes).
+  Globally, it ranks #3 by PageRank (0.007461) and #1 by degree (10,066 links).
+  Within $P$, it ranks #3 by PageRank and #1 by degree.
 
-1. **AS174 (Cogent Communications) — Local Market Dominance**:
-   - Holds Rank #1 in Italian customer count (143 Italian ASes, 13.2% coverage).
-   - However, globally in $P$ it ranks #2 in PageRank and #4 in Degree.
-   - *Interpretation*: Cogent operates as the primary direct commercial transit bridge for Italian ISPs, but is not the sole global connectivity hub.
-
-2. **AS6939 (Hurricane Electric) — Peering Giant with Moderate Local Transit Role**:
-   - Ranks #1 globally by degree (10,066 edges) due to an open, aggressive settlement-free peering policy at global IXPs.
-   - Yet, it ranks only #7 in Italian customer count (19 focal customers, 1.7% coverage) and #3 in PageRank (0.007437).
-   - *Interpretation*: Hurricane Electric interconnects with vast numbers of networks, but Italian ASes utilize it much more frequently as a settlement-free peer than as an authoritative upstream transit provider.
-
-3. **AS3356 (Level 3 / Lumen) — High Recursive Structural Influence**:
-   - Ranks #1 globally in PageRank (0.009739) despite ranking #3 in Degree (6,583 edges).
-   - *Interpretation*: PageRank rewards connections to other highly central nodes. Level 3 is densely interconnected with top Tier-1 cores and Tier-2 providers.
-
-4. **AS9002 (RETN Limited) — Regional Eurasian Focus**:
-   - Ranks #2 in Italian customers (67 ASes, 6.2% coverage), but ranks #8 in Degree and #9 in PageRank within $P$.
-   - *Interpretation*: RETN has a targeted European and trans-Eurasian footprint, making it a favorite cost-effective transit choice for Southern/Eastern Europe despite lower global degree.
+The snapshot describes inferred AS relationships. Commercial terms, peering locations, and the causes of ranking differences require separate evidence.
 
 ![Provider Rankings](figures/provider_rankings.png)
 
@@ -124,19 +119,19 @@ Comparing the rankings reveals key architectural dynamics:
 
 ## 5. Focal AS Dependency & Multihoming
 
-Examining direct upstream transit relationships among the 1,087 Italian ASes:
+The analysis counts inferred direct upstream providers across the 1,087 Italian ASes.
 
 - **0 observed providers**: 3 ASes (0.3%).
-  - These ASes rely entirely on peer links (e.g. peering at MIX Milan, NAMEX Rome) or have unobserved private BGP sessions.
 - **Exactly 1 observed provider**: 438 ASes (40.3%).
-  - Topologically, these represent single-homed networks susceptible to single-link disconnection if transit fails.
 - **2 or more observed providers (multihomed)**: 646 ASes (59.4%).
-  - Exhibiting explicit structural redundancy.
 
-Looking specifically at **external providers** ($E$):
-- 692 Italian ASes have no direct foreign provider (relying either on domestic Italian upstreams like TIM/Fastweb or direct peering).
-- 254 Italian ASes rely on exactly one foreign provider.
-- 141 Italian ASes are multihomed to two or more foreign providers.
+For ASes with one observed provider, losing that link would remove their only observed direct upstream connection. These counts describe upstream diversity in the snapshot. Outage effects also depend on routing policy, other available paths, and shared infrastructure.
+
+External providers are ASes with a known country of registration outside Italy.
+
+- 692 Italian ASes have no observed direct external provider.
+- 254 Italian ASes have exactly one observed direct external provider.
+- 141 Italian ASes have two or more observed direct external providers.
 
 ![Focal Dependency](figures/focal_dependency.png)
 
@@ -145,6 +140,6 @@ Looking specifically at **external providers** ($E$):
 ## 6. Formal Limitations
 
 1. **BGP Visibility**: CAIDA relationship datasets are reconstructed from public BGP route collectors (Route Views, RIPE RIS). P2P and private interconnects are known to be under-represented.
-2. **Undirected Topological Reachability**: While graph paths represent topological adjacency, real Internet packets obey valley-free export policies (Gao-Rexford). Undirected graph paths are an upper bound on true reachability.
+2. **Undirected Topological Reachability** describes potential connectivity in the graph. Actual routes depend on BGP export policies, which the undirected model omits.
 3. **Geographic vs. Administrative Country**: AS country metadata reflects administrative registration, which does not always strictly coincide with point-of-presence (PoP) physical hardware placement.
 4. **Capacity & Traffic Invariance**: The model is unweighted and topological; edge removal reflects loss of adjacency, not saturated bandwidth or congestive rerouting dynamics.

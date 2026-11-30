@@ -35,7 +35,7 @@
     "node_scores.csv": "e1830302c9696e3388d31925f882f602f748044d17ff39c06aa9d6a58778ced1",
     "provider_summary.csv": "b08ddf5b944ae82863561e43507eb2476cf2285032c732c4f69d750dff8fffa9",
     "focal_dependency.csv": "ca2c74b7b2e5678d3267f2e5253df3fd22e1eca1ec486a44ab14a81190ea7268",
-    "findings.md": "d5db04894add3c1ae7f302b000846f4013762fa1921d463b4692bb5b9154af60"
+    "findings.md": "7346fb6b90b440f129998052c9c1a351f76690218ca1399d4385cb997e336f55"
   },
   "library_versions": {
     "networkx": "3.7",
