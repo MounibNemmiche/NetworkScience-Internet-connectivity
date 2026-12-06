@@ -1,0 +1,24 @@
+import csv
+from pathlib import Path
+
+PROJECT_ROOT=Path(__file__).resolve().parent
+DATA_DIR= PROJECT_ROOT/"data"/"processed"
+IMPORTANCE_DATA=PROJECT_ROOT/"importance"
+
+def load_data():
+    lowImp_nodes=[]
+    with open (IMPORTANCE_DATA/"focal_dependency.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["total_providers"]<=1:
+                lowImp_nodes.append(int(row["asn"]))
+
+
+
+
+def main():
+    load_data()
+
+
+
+if __name__=="__main__":
+    main()
