@@ -31,10 +31,20 @@ def leaderboard(K):
     top_nodes=[]
     with open (PROJECT_ROOT/"results"/"importance"/"node_scores.cvs",encoding="utf-8") as f:
         reader=csv.reader(f)
-        low=0
+        low=[]
         for row in reader:
+            if len(top_nodes)<K:
+                top_nodes.append(row)
+            else:
+                #compute weaker node in leaderboard
+                for element in top_nodes:
+                    for e in top_nodes:
+                        if e["pagerank"]<element["pagerank"]:
+                            low=e
+                #check whether weaker node needs to be substitued
+                if row["pagerank"]>low:
+                    top_nodes[top_nodes.index(low)]=row
 
-                
                     
             
 #idea1: link together the italian AS with domestic_providers=0 and with external dependancy.
