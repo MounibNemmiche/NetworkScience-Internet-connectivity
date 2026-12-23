@@ -1,18 +1,59 @@
 import csv
+import shutil
 from pathlib import Path
+import random
 
 PROJECT_ROOT=Path(__file__).resolve().parent
 DATA_DIR= PROJECT_ROOT/"data"/"processed"
 IMPORTANCE_DATA=PROJECT_ROOT/"importance"
+ROBUSTNESS_IMPROVEMENT=PROJECT_ROOT/"improvements"/"robustness_improvement"
+ROBUSTNESS_IMPROVEMENT.mkdir(parents=True, exist_ok=True)
 
+#group AS that have a single dependance as they are weaker. 
+#group italian AS with no domestic providers.
 def load_data():
     lowImp_nodes=[]
+    ext_prov_nodes=[]
+
     with open (IMPORTANCE_DATA/"focal_dependency.csv", encoding="utf-8") as f:
         for row in csv.DictReader(f):
             if row["total_providers"]<=1:
                 lowImp_nodes.append(int(row["asn"]))
+    with open (IMPORTANCE_DATA/"focal_dependancy.csv", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["domestic_providers"==0]:
+                ext_prov_nodes.append(int(row["asn"]))
 
 
+
+#function to obtain top K pagerank italian AS
+def leaderboard(K):
+    top_nodes=[]
+    with open (PROJECT_ROOT/"results"/"importance"/"node_scores.cvs",encoding="utf-8") as f:
+        reader=csv.reader(f)
+        low=0
+        for row in reader:
+
+                
+                    
+            
+#idea1: link together the italian AS with domestic_providers=0 and with external dependancy.
+#function to create edges between isolated nodes and top K pagerank italian AS
+def robust_impr(lowImp_nodes, ext_prov_nodes, K):
+    #copy nodes and edges as none of them is deleted
+    shutil.copy2(DATA_DIR/"nodes.cvs", ROBUSTNESS_IMPROVEMENT/"nodes.cvs")
+    #edges are not deleted but need to be updated
+    shutil.copy2(DATA_DIR/"edges.cvs",ROBUSTNESS_IMPROVEMENT/"edges.cvs")
+    #update
+    new_edges=[]
+    i=K
+    while i>0:
+        new_edges.append([])
+
+
+    with ROBUSTNESS_IMPROVEMENT/"edges.cvs".open("a", newline="", encoding="utf-8") as f:
+        writer=csv.writer(f)
+            
 
 
 def main():
