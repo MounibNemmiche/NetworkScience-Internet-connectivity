@@ -2,6 +2,7 @@ import csv
 import shutil
 from pathlib import Path
 import random
+import pandas as pd
 
 PROJECT_ROOT=Path(__file__).resolve().parent
 DATA_DIR= PROJECT_ROOT/"data"/"processed"
@@ -44,7 +45,7 @@ def leaderboard(K):
                 #check whether weaker node needs to be substitued
                 if row["pagerank"]>low:
                     top_nodes[top_nodes.index(low)]=row
-
+    return top_nodes
                     
             
 #idea1: link together the italian AS with domestic_providers=0 and with external dependancy.
@@ -56,13 +57,23 @@ def robust_impr(lowImp_nodes, ext_prov_nodes, K):
     shutil.copy2(DATA_DIR/"edges.cvs",ROBUSTNESS_IMPROVEMENT/"edges.cvs")
     #update
     new_edges=[]
+    weak_nodes=lowImp_nodes+ext_prov_nodes
+    important_nodes=leaderboard(K)
     i=K
     while i>0:
-        new_edges.append([])
-
-
-    with ROBUSTNESS_IMPROVEMENT/"edges.cvs".open("a", newline="", encoding="utf-8") as f:
-        writer=csv.writer(f)
+        src=random.randint(0,len(weak_nodes))
+        dst=random.randint(0, K)
+        copy=False
+        with open (DATA_DIR/"nodes.csv", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row["source_asn"]==src and row["target_asn"]==dst:
+                    copy=True
+        if copy==False:
+            new_edges.append([
+                weak_nodes[],
+                important_nodes[]
+            ])
+            i=i-1
             
 
 
